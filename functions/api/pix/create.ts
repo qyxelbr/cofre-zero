@@ -8,11 +8,21 @@ const PRICES: Record<string, { title: string; amount: number }> = {
   cofre_vip_1990: { title: 'COFRE ZERO - Cofre Imperial VIP (30 Escudos + 20 Scanners)', amount: 19.9 },
 };
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS_HEADERS },
   });
+
+export async function onRequestOptions(): Promise<Response> {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
 
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
   const token = context.env.MP_ACCESS_TOKEN;

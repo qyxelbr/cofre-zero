@@ -349,6 +349,7 @@ function render(): void {
         <button id="btn-shields" class="btn">Escudos (${save.shields})</button>
         <button id="btn-record" class="btn" disabled>Máx ${save.bestMultiplier.toFixed(1)}x</button>
       </div>
+      <a href="https://qyxelbr.itch.io/" target="_blank" rel="noopener noreferrer" class="small-muted" style="display:block;text-align:center;text-decoration:none;opacity:0.8;font-size:11px;">Mais jogos grátis da Qyxel →</a>
     </div>
   `;
 

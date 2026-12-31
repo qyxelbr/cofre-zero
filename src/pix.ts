@@ -3,6 +3,10 @@
 import { getVaultOffer } from './meta/offers.ts';
 
 const PENDING_KEY = 'cofre_zero_pending_pix';
+const API_BASE =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.pages.dev')
+    ? ''
+    : 'https://cofre-zero.pages.dev';
 
 async function copyReliably(text: string): Promise<boolean> {
   if (!text) return false;
@@ -35,7 +39,7 @@ export async function checkPendingRecovery(): Promise<{ offerId: string; payment
     const params = new URLSearchParams(window.location.search);
     const mpId = params.get('payment_id') || params.get('collection_id');
     if (mpId && /^\d+$/.test(mpId)) {
-      const r = await fetch(`/api/pix/status?id=${encodeURIComponent(mpId)}`);
+      const r = await fetch(`${API_BASE}/api/pix/status?id=${encodeURIComponent(mpId)}`);
       if (r.ok) {
         const d = (await r.json()) as { status?: string; offerId?: string };
         if (d.status === 'approved' && d.offerId) {
@@ -56,7 +60,7 @@ export async function checkPendingRecovery(): Promise<{ offerId: string; payment
       localStorage.removeItem(PENDING_KEY);
       return null;
     }
-    const r = await fetch(`/api/pix/status?id=${encodeURIComponent(p.paymentId)}`);
+    const r = await fetch(`${API_BASE}/api/pix/status?id=${encodeURIComponent(p.paymentId)}`);
     if (!r.ok) return null;
     const d = (await r.json()) as { status?: string };
     if (d.status === 'approved') {
@@ -72,7 +76,7 @@ export async function restoreByPaymentId(pid: string): Promise<{ ok: boolean; of
   const clean = pid.replace(/\D/g, '');
   if (!clean) return { ok: false, message: 'Digite o nº da transação do Mercado Pago.' };
   try {
-    const r = await fetch(`/api/pix/status?id=${encodeURIComponent(clean)}`);
+    const r = await fetch(`${API_BASE}/api/pix/status?id=${encodeURIComponent(clean)}`);
     if (!r.ok) return { ok: false, message: 'Transação não encontrada.' };
     const d = (await r.json()) as { status?: string; offerId?: string };
     if (d.status === 'approved' && d.offerId) return { ok: true, offerId: d.offerId, message: 'Compra restaurada!' };
@@ -90,7 +94,7 @@ export async function runVaultCheckout(offerId: string): Promise<{ approved: boo
   document.body.appendChild(loading);
 
   try {
-    const res = await fetch('/api/pix/create', {
+    const res = await fetch(`${API_BASE}/api/pix/create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ offerId }),
@@ -123,7 +127,7 @@ export async function runVaultCheckout(offerId: string): Promise<{ approved: boo
         const msg = modal.querySelector('#cz-pix-msg');
         if (manual && msg) msg.textContent = 'Verificando no Mercado Pago...';
         try {
-          const r = await fetch(`/api/pix/status?id=${encodeURIComponent(pix.paymentId)}`);
+          const r = await fetch(`${API_BASE}/api/pix/status?id=${encodeURIComponent(pix.paymentId)}`);
           if (!r.ok) return;
           const d = (await r.json()) as { status?: string };
           if (d.status === 'approved') finish(true);
@@ -168,7 +172,7 @@ export async function runVaultCheckout(offerId: string): Promise<{ approved: boo
         const btn = modal.querySelector('#cz-card');
         if (btn) btn.textContent = 'Abrindo Checkout Mercado Pago...';
         try {
-          const r = await fetch('/api/checkout/create', {
+          const r = await fetch(`${API_BASE}/api/checkout/create`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offerId }),
           });
           if (r.ok) {
